@@ -1,0 +1,27 @@
+FROM python:3.11-slim
+
+# Создание пользователя без root привилегий
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+
+WORKDIR /app
+
+# Копируем requirements.txt первым для кэширования слоев
+COPY requirements.txt .
+
+# Устанавливаем зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем файлы приложения
+COPY unlock.py .
+COPY token.txt .
+COPY timeshift.txt .
+COPY .env .
+
+# Меняем владельца файлов
+RUN chown -R appuser:appuser /app
+
+# Переключаемся на непривилегированного пользователя
+USER appuser
+
+# Команда запуска
+CMD ["python", "-u", "unlock.py"]
